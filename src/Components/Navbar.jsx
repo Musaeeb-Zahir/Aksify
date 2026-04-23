@@ -74,7 +74,6 @@ function Navbar() {
     const signal = controller.signal;
     fetchSearchedPhotos(signal);
     return () => {
-      console.log("abi abort has");
       controller.abort();
     };
   }, [fetchSearchedPhotos]);
