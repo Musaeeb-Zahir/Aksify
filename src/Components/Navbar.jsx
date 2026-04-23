@@ -4,9 +4,10 @@ import { removeLoginUser } from "../redux/slices/loginFormSlice";
 import { setSearchImg } from "../redux/slices/searchSlice";
 import { IoSearchOutline } from "react-icons/io5";
 import { RiImageAiLine } from "react-icons/ri";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { HiMenuAlt3, HiX } from "react-icons/hi";
+const accessKey = import.meta.env.VITE_UNSPLASH_API_KEY;
 
 function Navbar() {
   const loginState = useSelector((state) => state.loginFormState);
@@ -23,7 +24,6 @@ function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
@@ -51,29 +51,39 @@ function Navbar() {
     if (e.key === "Enter") handleSearch();
   };
 
+  const fetchSearchedPhotos = useCallback(
+    async (signal) => {
+      if (pathname == "/login" || pathname == "/registeration") return;
+      try {
+        const response = await fetch(
+          `https://api.unsplash.com/search/photos?query=${query}&per_page=12&auto=format&fit=crop&w=500&q=70&client_id=${accessKey}`,
+          { signal },
+        );
+        if (!response.ok) throw new Error("failed to fetch data");
+        const data = await response.json();
+        dispatch(setSearchImg(data));
+      } catch (error) {
+        if (error.name === "AbortError") return;
+        console.error("Error fetching photos:", error);
+      }
+    },
+    [query, dispatch, pathname],
+  );
   useEffect(() => {
-    fetchSearchedPhotos();
-  }, [query]);
+    const controller = new AbortController();
+    const signal = controller.signal;
+    fetchSearchedPhotos(signal);
+    return () => {
+      console.log("abi abort has");
+      controller.abort();
+    };
+  }, [fetchSearchedPhotos]);
 
   useEffect(() => {
     if (categoryState.query.length > 0) {
       setQuery(categoryState.query);
     }
   }, [categoryState.query]);
-
-  const accessKey = import.meta.env.VITE_UNSPLASH_API_KEY;
-  const fetchSearchedPhotos = async () => {
-    try {
-      const response = await fetch(
-        `https://api.unsplash.com/search/photos?query=${query}&per_page=18&client_id=${accessKey}`,
-      );
-      if (!response.ok) throw new Error("failed to fetch data");
-      const data = await response.json();
-      dispatch(setSearchImg(data));
-    } catch (error) {
-      console.error("Error fetching photos:", error);
-    }
-  };
 
   if (!userIsLogin) return null;
 

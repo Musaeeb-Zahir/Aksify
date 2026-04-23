@@ -41,7 +41,7 @@ function Hero() {
         </div>
 
         <h1 className="font-display text-5xl sm:text-7xl font-bold text-white mb-4 leading-tight">
-          Asks<span className="text-gradient">ify</span>
+          Aks<span className="text-gradient">ify</span>
         </h1>
 
         <p className="text-slate-300 text-lg sm:text-xl font-light max-w-lg">
